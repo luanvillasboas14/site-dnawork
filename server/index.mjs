@@ -94,7 +94,6 @@ const ROUTE_FILES = new Map([
   ['/vagas', 'vagas.html'],
   ['/curriculo', 'curriculo.html'],
   ['/sobre-nos', 'sobre-nos.html'],
-  ['/simulador', 'simulador.html'],
 ]);
 const JOB_ROUTES = new Set(['/', '/vagas', '/sobre-nos']);
 
@@ -265,6 +264,9 @@ app.use(async (req, res, next) => {
   const query = req.originalUrl.slice(req.path.length);
   const clean = req.path.replace(/\/+$/, '').toLowerCase() || '/';
   if (clean !== req.path && ROUTE_FILES.has(clean)) return res.redirect(301, clean + query);
+
+  // The ROI simulator was removed; keep old links working.
+  if (clean === '/simulador') return res.redirect(301, '/empresas' + query);
 
   if (/^\/vagas\/[^/]+\/?$/i.test(req.path)) {
     const jobPathClean = req.path.replace(/\/+$/, '');

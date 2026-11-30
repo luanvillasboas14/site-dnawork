@@ -124,7 +124,7 @@ export const Hero: React.FC<HeroProps> = ({ persona, setPersona, openInterviewMo
       socialCount: '+300 empresas parceiras',
       socialSubtitle: 'marcas de destaque contratando',
       ctaPrimary: 'Quero Recrutar com o THEO',
-      ctaSecondary: 'Simular Economia / ROI'
+      ctaSecondary: 'Conhecer a DNA Work'
     }
   };
 
@@ -204,12 +204,7 @@ export const Hero: React.FC<HeroProps> = ({ persona, setPersona, openInterviewMo
               ) : (
                 <button
                   onClick={() => {
-                    if (openLeadModal) {
-                      openLeadModal();
-                    } else {
-                      const element = document.getElementById('simulator-section');
-                      element?.scrollIntoView({ behavior: 'smooth' });
-                    }
+                    openLeadModal?.();
                   }}
                   className="pill-btn px-6 py-3 sm:px-7 sm:py-3.5 text-sm sm:text-base font-bold text-white rounded-full transition-all duration-300 shadow-lg cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 justify-center bg-[#FF7A08] hover:bg-[#e66c00] hover:shadow-xl inline-flex items-center gap-2"
                 >
@@ -227,9 +222,10 @@ export const Hero: React.FC<HeroProps> = ({ persona, setPersona, openInterviewMo
                       const element = document.getElementById('jobs-section');
                       element?.scrollIntoView({ behavior: 'smooth' });
                     }
+                  } else if (scrollToSection) {
+                    scrollToSection('about-section');
                   } else {
-                    const element = document.getElementById('simulator-section');
-                    element?.scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('about-section')?.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
                 className="pill-btn px-6 py-3 sm:px-7 sm:py-3.5 text-sm sm:text-base font-bold text-[#1D1E4C] bg-white border-2 border-[#1D1E4C] rounded-full transition-all duration-200 hover:bg-slate-50 cursor-pointer justify-center"

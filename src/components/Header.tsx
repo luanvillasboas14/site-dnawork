@@ -47,7 +47,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPersona, setPersona, scro
     { label: 'Início', id: 'hero' },
     { label: 'Sobre Nós', id: 'about-section' },
     { label: 'Vagas', id: 'jobs-page' },
-    ...(currentPersona === 'company' ? [{ label: 'Simular Economia', id: 'simulator-section' }] : []),
     ...(currentPersona === 'candidate' ? [{ label: 'Currículo', id: 'resume-page' }] : []),
   ];
 

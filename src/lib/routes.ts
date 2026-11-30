@@ -82,17 +82,6 @@ export const ROUTES: RouteDef[] = [
     changefreq: 'monthly',
     priority: 0.5,
   },
-  {
-    path: '/simulador',
-    view: 'landing',
-    persona: 'company',
-    section: 'simulator-section',
-    canonical: '/empresas',
-    title: 'Simulador de Economia no Recrutamento | DNA Work',
-    description: COMPANY_DESC,
-    changefreq: 'monthly',
-    priority: 0.5,
-  },
 ];
 
 export function normalizePath(pathname: string): string {
@@ -113,7 +102,6 @@ export function canonicalUrl(route: RouteDef): string {
 // Path a landing section maps to, so navigation updates the address bar.
 export function pathForSection(id: string, persona: Persona): string {
   if (id === 'about-section') return '/sobre-nos';
-  if (id === 'simulator-section') return '/simulador';
   if (id === 'jobs-page') return '/vagas';
   if (id === 'resume-page') return '/curriculo';
   return persona === 'company' ? '/empresas' : '/';

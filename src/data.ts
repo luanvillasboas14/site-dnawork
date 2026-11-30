@@ -185,22 +185,13 @@ export const CHAT_FLOWS = {
       text: "Olá! Seja muito bem-vindo(a) à DNA Work. Sou o THEO. 🏢 Como posso ajudar sua empresa a contratar jovens talentos de forma 10x mais rápida?",
       options: [
         { label: "Como o THEO IA funciona?", next: "company_how" },
-        { label: "Simular Economia / ROI 💰", next: "company_roi" },
         { label: "Quero cadastrar uma vaga", next: "company_register" }
       ]
     },
     company_how: {
       text: "Nossa IA conversa com milhares de candidatos simultaneamente via WhatsApp, aplicando testes comportamentais e avaliações iniciais em 10 minutos. Você recebe apenas os candidatos qualificados no seu painel. Reduz em até 80% o tempo operacional de RH!",
       options: [
-        { label: "Ver simulação de economia", next: "company_roi" },
         { label: "Agendar Demo com Especialista", next: "company_demo" }
-      ]
-    },
-    company_roi: {
-      text: "Excelente! Para empresas parceiras, reduzimos o Custo por Contratação (CAC) e diminuímos o tempo de triagem de semanas para poucas horas. Deseja usar nosso Simulador Interativo abaixo nesta página para ver seus números exatos?",
-      options: [
-        { label: "Sim, rolar até o Simulador", next: "company_scroll_roi" },
-        { label: "Quero que me liguem", next: "company_demo" }
       ]
     },
     company_register: {
@@ -208,13 +199,6 @@ export const CHAT_FLOWS = {
       options: [
         { label: "Falar com Consultor B2B", next: "company_demo" },
         { label: "Voltar ao início 🔄", next: "start" }
-      ]
-    },
-    company_scroll_roi: {
-      text: "Perfeito! Role um pouco a tela para baixo até encontrar a seção 'Simulador de Economia B2B'. Insira sua média de contratações para ver o impacto financeiro real na sua empresa! 📈",
-      options: [
-        { label: "Falar com Consultor B2B 🤝", next: "company_demo" },
-        { label: "Recomeçar 🔄", next: "start" }
       ]
     },
     company_demo: {

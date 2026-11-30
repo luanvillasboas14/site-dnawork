@@ -21,7 +21,6 @@ export const Footer: React.FC<FooterProps> = ({ scrollToSection, currentPersona 
     { id: 'about-section', label: 'Sobre Nós & Propósito' },
     { id: 'jobs-page', label: 'Vagas de Estágio' },
     ...(persona === 'candidate' ? [{ id: 'resume-page', label: 'Gerador de Currículo' }] : []),
-    ...(persona === 'company' ? [{ id: 'simulator-section', label: 'Simular Economia (B2B)' }] : []),
   ];
   return (
     <footer className="bg-[#1D1E4C] text-slate-300 border-t border-slate-800 pt-5 pb-4 px-4 sm:px-6 lg:px-8 text-left relative z-10">

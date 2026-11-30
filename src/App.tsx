@@ -18,7 +18,6 @@ import lacosBg from './assets/images/lcp-lacos.webp';
 
 const ResumeIntro = lazy(() => import('./components/ResumeGenerator').then((m) => ({ default: m.ResumeIntro })));
 const ResumeGenerator = lazy(() => import('./components/ResumeGenerator').then((m) => ({ default: m.ResumeGenerator })));
-const ROISimulator = lazy(() => import('./components/ROISimulator').then((m) => ({ default: m.ROISimulator })));
 const LeadFormModal = lazy(() => import('./components/LeadFormModal').then((m) => ({ default: m.LeadFormModal })));
 
 interface AppProps {
@@ -82,7 +81,7 @@ export default function App({ initialPath }: AppProps) {
     return () => window.removeEventListener('popstate', onPopState);
   }, [currentView]);
 
-  // Scrolls to the pending target. Lazy sections (the simulator) may not be in
+  // Scrolls to the pending target. Sections that load lazily may not be in
   // the DOM yet, so it retries for a short while before giving up.
   useLayoutEffect(() => {
     const target = pendingScroll.current;
@@ -164,11 +163,7 @@ export default function App({ initialPath }: AppProps) {
       return;
     }
 
-    if (id === 'simulator-section' && persona !== 'company') {
-      setPersonaState('company');
-    }
-
-    const path = pathForSection(id, id === 'simulator-section' ? 'company' : persona);
+    const path = pathForSection(id, persona);
 
     if (currentView !== 'landing') {
       pendingScroll.current = id === 'hero' ? 'top' : id;
@@ -290,11 +285,6 @@ export default function App({ initialPath }: AppProps) {
             <>
               {/* 3. Sobre Nós Section */}
               <AboutUs currentPersona={persona} openLeadModal={openLeadModal} />
-
-              {/* 4. Simular Economia (B2B Return / ROI Calculator) */}
-              <Suspense fallback={<section className="min-h-80" aria-hidden="true" />}>
-                <ROISimulator openLeadModal={openLeadModal} />
-              </Suspense>
 
               {/* 5. Depoimentos Grid Section */}
               <Testimonials currentPersona={persona} scrollToSection={scrollToSection} openLeadModal={openLeadModal} />

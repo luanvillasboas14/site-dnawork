@@ -19,13 +19,13 @@ function renderApp(path: string): string {
 
 // React.lazy sections render their fallback until their module has loaded
 // once. Rendering every route and waiting for those imports lets later
-// renders include the full content (resume intro, ROI simulator).
+// renders include the full content (resume intro).
 let ready: Promise<void> | null = null;
 export function prepare(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       for (const route of ROUTES) renderApp(route.path);
-      await Promise.all([import('./components/ResumeGenerator'), import('./components/ROISimulator')]);
+      await import('./components/ResumeGenerator');
       await new Promise((resolve) => setTimeout(resolve, 0));
     })();
   }

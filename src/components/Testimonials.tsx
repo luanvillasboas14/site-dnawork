@@ -285,12 +285,7 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ currentPersona, scro
                   element?.scrollIntoView({ behavior: 'smooth' });
                 }
               } else {
-                if (openLeadModal) {
-                  openLeadModal();
-                } else {
-                  const element = document.getElementById('simulator-section');
-                  element?.scrollIntoView({ behavior: 'smooth' });
-                }
+                openLeadModal?.();
               }
             }}
             className="w-full sm:w-auto px-5 py-2.5 bg-[#1D1E4C] hover:bg-indigo-950 text-white font-bold text-xs rounded-full shadow-md transition-all shrink-0 cursor-pointer text-center"
