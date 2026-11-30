@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Wallet, Briefcase, Tag, Filter, CheckCircle, Clock, Sparkles, Send, X, ArrowLeft, Search, ChevronDown } from 'lucide-react';
 import { INITIAL_JOBS } from '../data';
 import { getInitialJobs, mapApiJobs } from '../lib/jobsData';
+import { jobWhatsappHref } from '../lib/jobPosting';
 import { Job, Message } from '../types';
 // @ts-ignore
 import lacosBg from '../assets/images/lcp-lacos.webp';
@@ -15,6 +16,7 @@ interface JobsProps {
   isFullPage?: boolean;
   onBackToHome?: () => void;
   onViewAllJobs?: () => void;
+  onOpenJob?: (path: string, job?: Job) => void;
   hideBackground?: boolean;
 }
 
@@ -27,6 +29,7 @@ export const Jobs: React.FC<JobsProps> = ({
   isFullPage = false,
   onBackToHome,
   onViewAllJobs,
+  onOpenJob,
   hideBackground = false
 }) => {
   // The jobs portal is its own page (/vagas), so its title is the page's h1.
@@ -424,7 +427,21 @@ export const Jobs: React.FC<JobsProps> = ({
               {/* Title & Company */}
               <div className="mb-4">
                 <h3 className="text-base font-bold text-[#1D1E4C] group-hover:text-[#c2410c] transition-colors leading-tight">
-                  {job.title}
+                  {job.path ? (
+                    <a
+                      href={job.path}
+                      onClick={(event) => {
+                        if (!onOpenJob || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                        event.preventDefault();
+                        onOpenJob(job.path!, job);
+                      }}
+                      className="hover:underline"
+                    >
+                      {job.title}
+                    </a>
+                  ) : (
+                    job.title
+                  )}
                 </h3>
                 <p className="text-[11px] text-gray-500 line-clamp-1 mt-1">
                   {job.company} • {job.location}
@@ -456,8 +473,22 @@ export const Jobs: React.FC<JobsProps> = ({
 
               {/* Action Button */}
               <div>
+                {job.path && (
+                  <a
+                    href={job.path}
+                    onClick={(event) => {
+                      if (!onOpenJob || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                      event.preventDefault();
+                      onOpenJob(job.path!, job);
+                    }}
+                    className="block w-full py-2 mb-2 border border-slate-200 hover:border-[#1D1E4C] text-[#1D1E4C] transition-colors rounded-xl text-[11px] font-bold uppercase tracking-wider text-center"
+                    aria-label={`Ver detalhes da vaga ${job.title}`}
+                  >
+                    VER DETALHES
+                  </a>
+                )}
                 <a
-                  href="https://api.whatsapp.com/send/?phone=5511947637367&text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20as%20vagas%20de%20est%C3%A1gio%20e%20fazer%20minha%20entrevista%20com%20o%20THEO.&type=phone_number&app_absent=0"
+                  href={job.path ? jobWhatsappHref(job) : "https://api.whatsapp.com/send/?phone=5511947637367&text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20as%20vagas%20de%20est%C3%A1gio%20e%20fazer%20minha%20entrevista%20com%20o%20THEO.&type=phone_number&app_absent=0"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full py-2 bg-[#F4F7FA] hover:bg-[#FF7A08] hover:text-white text-[#1D1E4C] hover:text-white transition-colors rounded-xl text-[11px] font-bold uppercase tracking-wider cursor-pointer text-center"

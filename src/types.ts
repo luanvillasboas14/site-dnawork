@@ -8,6 +8,14 @@ export interface Job {
   benefits: string[];
   location: string;
   company: string;
+  // Only on real jobs from /api/vagas (sample jobs have no detail page).
+  path?: string;
+  description?: string;
+  requirements?: string;
+  city?: string;
+  state?: string;
+  createdAt?: string;
+  salaryValue?: number | null;
 }
 
 export interface Message {

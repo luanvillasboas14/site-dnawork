@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const ssrDir = path.join(root, 'dist-ssr');
 const ssrEntry = fs.readdirSync(ssrDir).find((f) => /^entry-server\.(m?js)$/.test(f));
-const {prepare, render, ROUTES, SITE_URL, OG_IMAGE, canonicalUrl, structuredData} = await import(
+const {prepare, render, headFor, ROUTES, SITE_URL, canonicalUrl, structuredData} = await import(
   pathToFileURL(path.join(ssrDir, ssrEntry)).href
 );
 
@@ -22,10 +22,6 @@ const asset = (prefix) => {
   return file ? `/assets/${file}` : null;
 };
 
-const escapeAttr = (value) =>
-  String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const jsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
-
 function heroPreloads(route) {
   if (route.view !== 'landing') return '';
   const persona = route.persona ?? 'candidate';
@@ -37,33 +33,6 @@ function heroPreloads(route) {
   ]
     .filter(Boolean)
     .join('');
-}
-
-export function headFor({title, description, canonical, robots = 'index, follow, max-image-preview:large', ld}) {
-  return [
-    `<title>${escapeAttr(title)}</title>`,
-    `<meta name="description" content="${escapeAttr(description)}">`,
-    `<meta name="robots" content="${robots}">`,
-    canonical && `<link rel="canonical" href="${canonical}">`,
-    canonical && `<link rel="alternate" hreflang="pt-BR" href="${canonical}">`,
-    `<meta property="og:type" content="website">`,
-    `<meta property="og:locale" content="pt_BR">`,
-    `<meta property="og:site_name" content="DNA Work">`,
-    `<meta property="og:title" content="${escapeAttr(title)}">`,
-    `<meta property="og:description" content="${escapeAttr(description)}">`,
-    canonical && `<meta property="og:url" content="${canonical}">`,
-    `<meta property="og:image" content="${OG_IMAGE}">`,
-    `<meta property="og:image:width" content="1200">`,
-    `<meta property="og:image:height" content="630">`,
-    `<meta property="og:image:alt" content="DNA Work - estágios e recrutamento de jovens talentos">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escapeAttr(title)}">`,
-    `<meta name="twitter:description" content="${escapeAttr(description)}">`,
-    `<meta name="twitter:image" content="${OG_IMAGE}">`,
-    ld && `<script type="application/ld+json" id="ld-json">${jsonLd(ld)}</script>`,
-  ]
-    .filter(Boolean)
-    .join('\n    ');
 }
 
 function page({head, preloads = '', body = '', route = ''}) {
@@ -130,6 +99,9 @@ fs.writeFileSync(
     }),
   }),
 );
+
+// Job pages (/vagas/<slug>-<id>): server/index.mjs fills the head and body.
+fs.writeFileSync(path.join(dist, 'job-template.html'), page({head: '<!--seo-head-->'}));
 
 // 404 page: client shell, never indexed.
 fs.writeFileSync(

@@ -5,7 +5,7 @@
 ## Páginas principais
 
 - [Início (candidatos)](https://dnawork.ai/): entrevistas pelo WhatsApp e vagas em destaque
-- [Vagas](https://dnawork.ai/vagas): portal com as vagas de estágio abertas, com filtros por área, modalidade e tipo de contrato
+- [Vagas](https://dnawork.ai/vagas): portal com as vagas de estágio abertas, com filtros por área, modalidade e tipo de contrato. Cada vaga tem sua página em /vagas/<titulo>-<id>
 - [Para empresas](https://dnawork.ai/empresas): recrutamento de estagiários com inteligência artificial e simulador de economia
 - [Currículo](https://dnawork.ai/curriculo): como funciona o gerador de currículo gratuito
 - [Gerador de currículo](https://curriculo.dnawork.ai/): crie e baixe seu currículo em PDF de graça

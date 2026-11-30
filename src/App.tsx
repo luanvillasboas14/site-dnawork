@@ -9,7 +9,9 @@ import { Testimonials } from './components/Testimonials';
 import { Footer } from './components/Footer';
 import { FloatingButtons } from './components/FloatingButtons';
 import { isResumeGeneratorLocation } from './lib/resumeSite';
-import { applyHead, findRoute, pathForSection, Persona, ROUTES, View } from './lib/routes';
+import { applyHead, findRoute, normalizePath, pathForSection, Persona, ROUTES, View } from './lib/routes';
+import { isJobPath } from './lib/jobsData';
+import { JobDetail } from './components/JobDetail';
 import { Job } from './types';
 // @ts-ignore
 import lacosBg from './assets/images/lcp-lacos.webp';
@@ -26,14 +28,17 @@ interface AppProps {
 
 export default function App({ initialPath }: AppProps) {
   const startPath = initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  const startIsJob = isJobPath(normalizePath(startPath));
   const startRoute = findRoute(startPath) ?? ROUTES[0];
   const [persona, setPersonaState] = useState<Persona>(startRoute.persona ?? 'candidate');
-  const [currentView, setViewState] = useState<View>(startRoute.view);
+  const [currentView, setViewState] = useState<View>(startIsJob ? 'vaga' : startRoute.view);
+  const [knownJob, setKnownJob] = useState<Job | null>(null);
+  const [jobPath, setJobPath] = useState<string>(startIsJob ? normalizePath(startPath) : '');
   const [isInterviewOpen, setIsInterviewOpen] = useState<boolean>(false);
   const [selectedJobForInterview, setSelectedJobForInterview] = useState<Job | null>(null);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState<boolean>(false);
   const openLeadModal = () => setIsLeadModalOpen(true);
-  const pendingScroll = useRef<'top' | string | null>(startRoute.section ?? null);
+  const pendingScroll = useRef<'top' | string | null>(startIsJob ? null : startRoute.section ?? null);
 
   // Pushes a new URL (when it changed) and syncs <head> with the route.
   const pushPath = (path: string) => {
@@ -53,6 +58,14 @@ export default function App({ initialPath }: AppProps) {
   // Browser back/forward.
   useEffect(() => {
     const onPopState = () => {
+      const current = normalizePath(window.location.pathname);
+      if (isJobPath(current)) {
+        setJobPath(current);
+        setViewState('vaga');
+        pendingScroll.current = 'top';
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
       const route = findRoute(window.location.pathname) ?? ROUTES[0];
       if (route.persona) setPersonaState(route.persona);
       setViewState(route.view);
@@ -95,6 +108,15 @@ export default function App({ initialPath }: AppProps) {
     attempt();
     return () => window.cancelAnimationFrame(frame);
   }, [currentView, persona]);
+
+  const openJob = (path: string, job?: Job) => {
+    setKnownJob(job ?? null);
+    if (window.location.pathname !== path) window.history.pushState({}, '', path);
+    setJobPath(path);
+    pendingScroll.current = 'top';
+    setViewState('vaga');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
 
   const handleSetPersona = (newPersona: Persona) => {
     setPersonaState(newPersona);
@@ -199,7 +221,9 @@ export default function App({ initialPath }: AppProps) {
       <Header currentPersona={persona} setPersona={handleSetPersona} scrollToSection={scrollToSection} />
 
       <main>
-      {currentView === 'vagas' ? (
+      {currentView === 'vaga' ? (
+        <JobDetail path={jobPath} knownJob={knownJob} onBackToJobs={() => scrollToSection('jobs-page')} />
+      ) : currentView === 'vagas' ? (
         <Jobs 
           currentPersona={persona}
           isInterviewOpen={isInterviewOpen}
@@ -207,6 +231,7 @@ export default function App({ initialPath }: AppProps) {
           selectedJobForInterview={selectedJobForInterview}
           setSelectedJobForInterview={setSelectedJobForInterview}
           isFullPage={true}
+          onOpenJob={openJob}
           onBackToHome={() => {
             pendingScroll.current = 'top';
             setView('landing', persona === 'company' ? '/empresas' : '/');
@@ -254,6 +279,7 @@ export default function App({ initialPath }: AppProps) {
                   selectedJobForInterview={selectedJobForInterview}
                   setSelectedJobForInterview={setSelectedJobForInterview}
                   onViewAllJobs={() => scrollToSection('jobs-page')}
+                  onOpenJob={openJob}
                   hideBackground
                 />
                 <AboutUs currentPersona={persona} openLeadModal={openLeadModal} />

@@ -1,10 +1,13 @@
 import {StrictMode} from 'react';
 import {renderToString} from 'react-dom/server';
 import App from './App.tsx';
-import {setServerJobs} from './lib/jobsData';
+import {setServerJob, setServerJobs} from './lib/jobsData';
 import {ROUTES} from './lib/routes';
 
 export {ROUTES, SITE_URL, OG_IMAGE, findRoute, canonicalUrl, structuredData} from './lib/routes';
+export {findJobRow, isJobPath, jobPath, mapApiJobs} from './lib/jobsData';
+export {jobMeta, jobPostingLd, jobUrl} from './lib/jobPosting';
+export {headFor} from './lib/seoHead';
 
 function renderApp(path: string): string {
   return renderToString(
@@ -29,12 +32,14 @@ export function prepare(): Promise<void> {
   return ready;
 }
 
-// jobs: raw /api/vagas rows to render into the page (omit at build time).
-export function render(path: string, jobs?: unknown): string {
+// jobs: raw /api/vagas rows for listings; job: the raw row of a job page.
+export function render(path: string, jobs?: unknown, job?: unknown): string {
   setServerJobs(jobs ?? null);
+  setServerJob(job ?? null);
   try {
     return renderApp(path);
   } finally {
     setServerJobs(null);
+    setServerJob(null);
   }
 }

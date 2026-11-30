@@ -191,11 +191,64 @@ app.get('/robots.txt', (req, res) => {
     `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://${resume ? RESUME_HOST : MAIN_HOST}/sitemap.xml\n`,
   );
 });
-app.get('/sitemap.xml', (req, res) => {
+app.get('/sitemap.xml', async (req, res) => {
   res.type('application/xml');
   res.setHeader('Cache-Control', 'public, max-age=3600');
-  res.sendFile(path.join(dist, hostOf(req) === RESUME_HOST ? 'sitemap-curriculo.xml' : 'sitemap.xml'));
+  if (hostOf(req) === RESUME_HOST) return res.sendFile(path.join(dist, 'sitemap-curriculo.xml'));
+  const base = readHtml('sitemap.xml');
+  let rows = null;
+  try {
+    rows = ssr ? await cachedJobs() : null;
+  } catch {
+    rows = null;
+  }
+  if (!Array.isArray(rows) || rows.length === 0) return res.send(base);
+  const entries = rows
+    .filter((row) => row && row.id)
+    .map((row) => {
+      const loc = `https://${MAIN_HOST}${ssr.jobPath(String(row.title || 'vaga'), String(row.id))}`;
+      const date = row.created_at ? new Date(row.created_at) : null;
+      const lastmod = date && !Number.isNaN(date.getTime()) ? `\n    <lastmod>${date.toISOString().slice(0, 10)}</lastmod>` : '';
+      return `  <url>\n    <loc>${loc.replace(/&/g, '&amp;')}</loc>${lastmod}\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`;
+    })
+    .join('\n');
+  res.send(base.replace('</urlset>', `${entries}\n</urlset>`));
 });
+
+// Job pages: /vagas/<titulo>-<id>, rendered with the job's JobPosting data.
+async function renderJobPage(req, res) {
+  if (!ssr) return sendHtml(res, readHtml('404.html'), 404);
+  let rows;
+  try {
+    rows = await cachedJobs();
+  } catch (error) {
+    console.error('[vaga] falha ao carregar vagas:', error);
+    res.setHeader('Retry-After', '120');
+    return sendHtml(res, readHtml('404.html').replace('Página não encontrada', 'Vagas indisponíveis no momento'), 503);
+  }
+  const match = ssr.findJobRow(rows, req.path);
+  if (!match) return sendHtml(res, readHtml('404.html'), 404);
+  const canonicalPath = ssr.jobPath(String(match.row.title || 'vaga'), String(match.row.id));
+  if (!match.exact || req.path !== canonicalPath) return res.redirect(301, canonicalPath);
+
+  const job = ssr.mapApiJobs([match.row])[0];
+  const meta = ssr.jobMeta(job);
+  const head = ssr.headFor({
+    title: meta.title,
+    description: meta.description,
+    canonical: ssr.jobUrl(job),
+    ld: ssr.jobPostingLd(job),
+  });
+  const body = ssr.render(canonicalPath, null, match.row);
+  const data = JSON.stringify(match.row).replace(/</g, '\\u003c');
+  const html = readHtml('job-template.html')
+    .replace('<!--seo-head-->', head)
+    .replace(
+      '<div id="root"></div>',
+      `<div id="root" data-route="${canonicalPath}">${body}</div><script>window.__DNA_JOB__=${data}</script>`,
+    );
+  return sendHtml(res, html);
+}
 
 app.use(async (req, res, next) => {
   if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api/') || req.path.startsWith('/assets/')) {
@@ -212,6 +265,12 @@ app.use(async (req, res, next) => {
   const query = req.originalUrl.slice(req.path.length);
   const clean = req.path.replace(/\/+$/, '').toLowerCase() || '/';
   if (clean !== req.path && ROUTE_FILES.has(clean)) return res.redirect(301, clean + query);
+
+  if (/^\/vagas\/[^/]+\/?$/i.test(req.path)) {
+    const jobPathClean = req.path.replace(/\/+$/, '');
+    if (jobPathClean !== req.path) return res.redirect(301, jobPathClean + query);
+    return renderJobPage(req, res);
+  }
 
   const file = ROUTE_FILES.get(req.path);
   if (!file) return sendHtml(res, readHtml('404.html'), 404);

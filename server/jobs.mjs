@@ -72,6 +72,7 @@ export function toJob(row) {
     state,
     contract_type: Number(row.tipo_vaga) === 1 ? 'Estágio' : 'CLT',
     salary_range: salaryRange(row.salario),
+    salary_value: Number(row.salario) > 0 ? Number(row.salario) : null,
     benefits: benefitList(row.beneficios),
     work_mode: workMode(row.tipo_trabalho),
     created_at: row.created_at,

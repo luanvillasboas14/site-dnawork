@@ -7,7 +7,7 @@ export const SITE_NAME = 'DNA Work';
 export const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export type Persona = 'candidate' | 'company';
-export type View = 'landing' | 'vagas' | 'curriculo';
+export type View = 'landing' | 'vagas' | 'curriculo' | 'vaga';
 
 export interface RouteDef {
   path: string;
@@ -221,12 +221,29 @@ export function structuredData(route: RouteDef): Record<string, unknown> {
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
+export interface HeadData {
+  title: string;
+  description: string;
+  canonical: string;
+  ld: Record<string, unknown>;
+  robots?: string;
+}
+
 // Keeps <head> in sync on client-side navigation (prerendered HTML already
 // carries the same tags for the first load).
 export function applyHead(route: RouteDef): void {
+  applyHeadData({
+    title: route.title,
+    description: route.description,
+    canonical: canonicalUrl(route),
+    ld: structuredData(route),
+  });
+}
+
+export function applyHeadData(head: HeadData): void {
   if (typeof document === 'undefined') return;
-  document.title = route.title;
-  const url = canonicalUrl(route);
+  document.title = head.title;
+  const url = head.canonical;
   const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
     let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
     if (!el) {
@@ -236,12 +253,13 @@ export function applyHead(route: RouteDef): void {
     }
     el.setAttribute('content', value);
   };
-  setMeta('name', 'description', route.description);
-  setMeta('property', 'og:title', route.title);
-  setMeta('property', 'og:description', route.description);
+  setMeta('name', 'description', head.description);
+  setMeta('name', 'robots', head.robots ?? 'index, follow, max-image-preview:large');
+  setMeta('property', 'og:title', head.title);
+  setMeta('property', 'og:description', head.description);
   setMeta('property', 'og:url', url);
-  setMeta('name', 'twitter:title', route.title);
-  setMeta('name', 'twitter:description', route.description);
+  setMeta('name', 'twitter:title', head.title);
+  setMeta('name', 'twitter:description', head.description);
 
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!link) {
@@ -258,5 +276,5 @@ export function applyHead(route: RouteDef): void {
     script.setAttribute('type', 'application/ld+json');
     document.head.appendChild(script);
   }
-  script.textContent = JSON.stringify(structuredData(route));
+  script.textContent = JSON.stringify(head.ld);
 }
