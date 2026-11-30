@@ -67,9 +67,7 @@ export function jobPostingLd(job: Job): Record<string, unknown> {
     identifier: { '@type': 'PropertyValue', name: 'DNA Work', value: job.id },
     datePosted: isoDate(job.createdAt),
     employmentType: job.type === 'Estágio' ? 'INTERN' : 'FULL_TIME',
-    hiringOrganization: confidential
-      ? { '@type': 'Organization', name: 'DNA Work', sameAs: `${SITE_URL}/`, logo: `${SITE_URL}/favicon-192.png` }
-      : { '@type': 'Organization', name: job.company },
+    hiringOrganization: { '@type': 'Organization', name: confidential ? 'Confidencial' : job.company },
     jobLocation: {
       '@type': 'Place',
       address: {
