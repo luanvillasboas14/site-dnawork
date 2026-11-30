@@ -1,5 +1,9 @@
 name: Deploy EasyPanel
 
+# O EasyPanel roda a imagem ghcr.io/luanvillasboas14/site-dnawork:latest.
+# Este workflow gera essa imagem a partir deste repositório e só depois
+# chama a webhook de implantação, para o deploy nunca usar outra imagem.
+
 on:
   push:
     branches: [main]
@@ -9,10 +13,42 @@ concurrency:
   group: deploy-easypanel
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/luanvillasboas14/site-dnawork
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login no GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Build e push da imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Acionar deploy no EasyPanel
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_DEPLOY_SITEDNA }}
