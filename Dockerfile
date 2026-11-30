@@ -17,6 +17,7 @@ COPY package*.json ./
 RUN npm install --omit=dev
 
 COPY --from=frontend-builder /app/dist ./dist
+COPY --from=frontend-builder /app/dist-ssr ./dist-ssr
 COPY server ./server
 
 ENV NODE_ENV=production

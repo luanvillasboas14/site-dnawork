@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -9,6 +9,7 @@ import { Testimonials } from './components/Testimonials';
 import { Footer } from './components/Footer';
 import { FloatingButtons } from './components/FloatingButtons';
 import { isResumeGeneratorLocation } from './lib/resumeSite';
+import { applyHead, findRoute, pathForSection, Persona, ROUTES, View } from './lib/routes';
 import { Job } from './types';
 // @ts-ignore
 import lacosBg from './assets/images/lcp-lacos.webp';
@@ -18,35 +19,87 @@ const ResumeGenerator = lazy(() => import('./components/ResumeGenerator').then((
 const ROISimulator = lazy(() => import('./components/ROISimulator').then((m) => ({ default: m.ROISimulator })));
 const LeadFormModal = lazy(() => import('./components/LeadFormModal').then((m) => ({ default: m.LeadFormModal })));
 
-export default function App() {
-  const [persona, setPersona] = useState<'candidate' | 'company'>('candidate');
-  const [currentView, setView] = useState<'landing' | 'vagas' | 'curriculo'>('landing');
+interface AppProps {
+  // Path being rendered; passed by the prerender, read from location in the browser.
+  initialPath?: string;
+}
+
+export default function App({ initialPath }: AppProps) {
+  const startPath = initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  const startRoute = findRoute(startPath) ?? ROUTES[0];
+  const [persona, setPersonaState] = useState<Persona>(startRoute.persona ?? 'candidate');
+  const [currentView, setViewState] = useState<View>(startRoute.view);
   const [isInterviewOpen, setIsInterviewOpen] = useState<boolean>(false);
   const [selectedJobForInterview, setSelectedJobForInterview] = useState<Job | null>(null);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState<boolean>(false);
   const openLeadModal = () => setIsLeadModalOpen(true);
-  const pendingScroll = useRef<'top' | string | null>(null);
+  const pendingScroll = useRef<'top' | string | null>(startRoute.section ?? null);
 
+  // Pushes a new URL (when it changed) and syncs <head> with the route.
+  const pushPath = (path: string) => {
+    const route = findRoute(path);
+    if (!route) return;
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path + window.location.search);
+    }
+    applyHead(route);
+  };
+
+  const setView = (view: View, path?: string) => {
+    setViewState(view);
+    if (path) pushPath(path);
+  };
+
+  // Browser back/forward.
+  useEffect(() => {
+    const onPopState = () => {
+      const route = findRoute(window.location.pathname) ?? ROUTES[0];
+      if (route.persona) setPersonaState(route.persona);
+      setViewState(route.view);
+      applyHead(route);
+      if (route.view !== currentView) {
+        pendingScroll.current = route.section ?? 'top';
+      } else {
+        const target = route.section ? document.getElementById(route.section) : null;
+        if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [currentView]);
+
+  // Scrolls to the pending target. Lazy sections (the simulator) may not be in
+  // the DOM yet, so it retries for a short while before giving up.
   useLayoutEffect(() => {
     const target = pendingScroll.current;
     if (!target) return;
-    pendingScroll.current = null;
     if (target === 'top') {
+      pendingScroll.current = null;
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
-    const element = document.getElementById(target);
-    if (element) {
-      element.scrollIntoView({ behavior: 'auto', block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  }, [currentView]);
+    let frame = 0;
+    let tries = 0;
+    const attempt = () => {
+      const element = document.getElementById(target);
+      if (element) {
+        pendingScroll.current = null;
+        element.scrollIntoView({ behavior: 'auto', block: 'start' });
+      } else if (tries++ < 120) {
+        frame = window.requestAnimationFrame(attempt);
+      } else {
+        pendingScroll.current = null;
+      }
+    };
+    attempt();
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentView, persona]);
 
-  const handleSetPersona = (newPersona: 'candidate' | 'company') => {
-    setPersona(newPersona);
-    if (newPersona === 'company' && currentView === 'curriculo') {
-      setView('landing');
+  const handleSetPersona = (newPersona: Persona) => {
+    setPersonaState(newPersona);
+    if (currentView === 'landing' || (newPersona === 'company' && currentView === 'curriculo')) {
+      setView('landing', newPersona === 'company' ? '/empresas' : '/');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -61,10 +114,19 @@ export default function App() {
       root.style.scrollBehavior = previous;
     };
 
+    if (id === 'hero-company' || id === 'hero-candidate') {
+      const next: Persona = id === 'hero-company' ? 'company' : 'candidate';
+      setPersonaState(next);
+      pendingScroll.current = 'top';
+      setView('landing', next === 'company' ? '/empresas' : '/');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+
     if (id === 'jobs-page') {
       jumpToTop();
       if (currentView !== 'vagas') {
-        flushSync(() => setView('vagas'));
+        flushSync(() => setView('vagas', '/vagas'));
         jumpToTop();
       }
       return;
@@ -73,28 +135,35 @@ export default function App() {
     if (id === 'resume-page') {
       if (currentView !== 'curriculo') {
         pendingScroll.current = 'top';
-        setView('curriculo');
+        setView('curriculo', '/curriculo');
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       return;
     }
 
+    if (id === 'simulator-section' && persona !== 'company') {
+      setPersonaState('company');
+    }
+
+    const path = pathForSection(id, id === 'simulator-section' ? 'company' : persona);
+
     if (currentView !== 'landing') {
-      pendingScroll.current = id;
-      setView('landing');
+      pendingScroll.current = id === 'hero' ? 'top' : id;
+      setView('landing', path);
       return;
     }
 
-    // If opening interview modal
-    if (id === 'dina-section') {
-      const element = document.getElementById('dina-section');
-      element?.scrollIntoView({ behavior: 'smooth' });
+    pushPath(path);
+    if (id === 'hero') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      pendingScroll.current = id;
     }
   };
 
@@ -115,7 +184,7 @@ export default function App() {
     setIsInterviewOpen(true);
   };
 
-  if (isResumeGeneratorLocation()) {
+  if (typeof window !== 'undefined' && !initialPath && isResumeGeneratorLocation()) {
     return (
       <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
         <ResumeGenerator />
@@ -140,14 +209,14 @@ export default function App() {
           isFullPage={true}
           onBackToHome={() => {
             pendingScroll.current = 'top';
-            setView('landing');
+            setView('landing', persona === 'company' ? '/empresas' : '/');
           }}
         />
       ) : currentView === 'curriculo' ? (
         <Suspense fallback={<section className="min-h-screen bg-slate-50" />}>
           <ResumeIntro onBackToHome={() => {
             pendingScroll.current = 'top';
-            setView('landing');
+            setView('landing', '/');
           }} />
         </Suspense>
       ) : (
@@ -197,7 +266,7 @@ export default function App() {
               <AboutUs currentPersona={persona} openLeadModal={openLeadModal} />
 
               {/* 4. Simular Economia (B2B Return / ROI Calculator) */}
-              <Suspense fallback={<section id="simulator-section" className="min-h-80" />}>
+              <Suspense fallback={<section className="min-h-80" aria-hidden="true" />}>
                 <ROISimulator openLeadModal={openLeadModal} />
               </Suspense>
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Wallet, Briefcase, Tag, Filter, CheckCircle, Clock, Sparkles, Send, X, ArrowLeft, Search, ChevronDown } from 'lucide-react';
 import { INITIAL_JOBS } from '../data';
+import { getInitialJobs, mapApiJobs } from '../lib/jobsData';
 import { Job, Message } from '../types';
 // @ts-ignore
 import lacosBg from '../assets/images/lcp-lacos.webp';
@@ -28,7 +29,10 @@ export const Jobs: React.FC<JobsProps> = ({
   onViewAllJobs,
   hideBackground = false
 }) => {
-  const [jobs, setJobs] = useState<Job[]>(INITIAL_JOBS);
+  // The jobs portal is its own page (/vagas), so its title is the page's h1.
+  const HeadingTag = isFullPage ? 'h1' : 'h2';
+  const [initialJobs] = useState<Job[] | null>(() => getInitialJobs());
+  const [jobs, setJobs] = useState<Job[]>(initialJobs ?? INITIAL_JOBS);
   const [isLoadingJobs, setIsLoadingJobs] = useState<boolean>(true);
   const [activeFilter, setActiveFilter] = useState<string>('Todos');
   const [visibleJobsCount, setVisibleJobsCount] = useState<number>(isFullPage ? 50 : 6);
@@ -39,49 +43,20 @@ export const Jobs: React.FC<JobsProps> = ({
   const [selectedModality, setSelectedModality] = useState<string>('Todos');
   const [selectedType, setSelectedType] = useState<string>('Todos');
 
-  // Fetch jobs from the site's server (/api/vagas reads the company database)
+  // Fetch jobs from the site's server (/api/vagas reads the company database),
+  // unless the server already rendered them into the page.
   useEffect(() => {
+    if (initialJobs) {
+      setIsLoadingJobs(false);
+      return;
+    }
     async function fetchJobsFromServer() {
       try {
         setIsLoadingJobs(true);
         const response = await fetch('/api/vagas');
         const data = response.ok ? await response.json() : null;
-        if (Array.isArray(data) && data.length > 0) {
-          const mappedJobs: Job[] = data.map((item: any) => {
-            // Map benefits string to array
-            let parsedBenefits: string[] = [];
-            if (Array.isArray(item.benefits)) {
-              parsedBenefits = item.benefits;
-            } else if (typeof item.benefits === 'string' && item.benefits.trim()) {
-              parsedBenefits = item.benefits.split(',').map((b: string) => b.trim());
-            }
-
-            // Map area heuristics
-            let area: 'Tech' | 'Comercial' | 'Administrativo' | 'Operacional' = 'Operacional';
-            const titleLower = (item.title || '').toLowerCase();
-            if (titleLower.includes('dev') || titleLower.includes('tech') || titleLower.includes('ti') || titleLower.includes('front')) {
-              area = 'Tech';
-            } else if (titleLower.includes('venda') || titleLower.includes('comercial') || titleLower.includes('sdr')) {
-              area = 'Comercial';
-            } else if (titleLower.includes('admin') || titleLower.includes('gerente') || titleLower.includes('financeiro')) {
-              area = 'Administrativo';
-            }
-
-            return {
-              id: item.id || `sp-${Math.random()}`,
-              title: item.title || 'Vaga Aberta',
-              area,
-              modality: item.work_mode || 'Presencial',
-              salary: item.salary_range ? `R$ ${item.salary_range}` : 'A combinar',
-              type: item.contract_type || 'CLT',
-              benefits: parsedBenefits.length > 0 ? parsedBenefits : ['Vale Transporte', 'Seguro de Vida'],
-              location: item.location || `${item.city || ''} ${item.state || ''}`.trim() || 'São Paulo - SP',
-              company: item.company_name || 'DNA Work Partners'
-            };
-          });
-
-          setJobs(mappedJobs);
-        }
+        const mappedJobs = mapApiJobs(data);
+        if (mappedJobs.length > 0) setJobs(mappedJobs);
       } catch (e) {
         console.error("Failed to load jobs:", e);
       } finally {
@@ -228,13 +203,13 @@ export const Jobs: React.FC<JobsProps> = ({
 
         {/* Title */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <h2 className="text-3xl sm:text-4xl font-black text-[#1D1E4C] mt-3 tracking-tight">
+          <HeadingTag className="text-3xl sm:text-4xl font-black text-[#1D1E4C] mt-3 tracking-tight">
             {isFullPage ? (
               <>Portal de <span className="text-[#FF7A08]">Vagas</span></>
             ) : (
               <>Vagas em <span className="text-[#FF7A08]">Destaque</span></>
             )}
-          </h2>
+          </HeadingTag>
           <p className="text-sm md:text-base text-slate-500 mt-3">
             {isFullPage 
               ? 'Pesquise, filtre e encontre o seu estágio ou emprego perfeito. Faça a entrevista no WhatsApp conduzida por nossa I.A. em poucos minutos!'

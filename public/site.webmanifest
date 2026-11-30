@@ -1,6 +1,13 @@
 {
-  "name": "DNA Work",
+  "name": "DNA Work - Vagas de Estágio e Recrutamento com IA",
   "short_name": "DNA Work",
+  "description": "Vagas de estágio e entrevistas pelo WhatsApp para jovens de 16 a 25 anos.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FA",
+  "theme_color": "#FF7A08",
   "icons": [
     { "src": "/favicon-48.png", "sizes": "48x48", "type": "image/png" },
     { "src": "/favicon-96.png", "sizes": "96x96", "type": "image/png" },

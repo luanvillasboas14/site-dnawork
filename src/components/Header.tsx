@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Menu, X, Sparkles, Briefcase, User, ChevronDown } from 'lucide-react';
 // @ts-ignore
 import logoFinal from '../assets/images/logo.webp';
+import { pathForSection } from '../lib/routes';
 
 interface HeaderProps {
   currentPersona: 'candidate' | 'company';
@@ -44,21 +45,31 @@ export const Header: React.FC<HeaderProps> = ({ currentPersona, setPersona, scro
 
   const navItems = [
     { label: 'Início', id: 'hero' },
-    { label: 'THEO IA', id: 'dina-section' },
     { label: 'Sobre Nós', id: 'about-section' },
     { label: 'Vagas', id: 'jobs-page' },
     ...(currentPersona === 'company' ? [{ label: 'Simular Economia', id: 'simulator-section' }] : []),
+    ...(currentPersona === 'candidate' ? [{ label: 'Currículo', id: 'resume-page' }] : []),
   ];
+
+  // Real links keep every page crawlable; the click is handled client-side.
+  const navigate = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    scrollToSection(id);
+    setIsOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 sm:h-18">
           {/* Logo */}
-          <div 
-            onClick={() => scrollToSection('hero')} 
+          <a
+            href={pathForSection('hero', currentPersona)}
+            onClick={(event) => navigate(event, 'hero')}
             className="flex items-center cursor-pointer group"
             id="logo-container"
+            aria-label="DNA Work - página inicial"
           >
             <img 
               src={logoFinal} 
@@ -66,36 +77,21 @@ export const Header: React.FC<HeaderProps> = ({ currentPersona, setPersona, scro
               width={320}
               height={81}
               className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-102"
-              referrerPolicy="no-referrer"
             />
-          </div>
+          </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Navegação principal">
             {navItems.map((item) => (
-              <button
+              <a
                 key={item.id}
-                onClick={() => {
-                  scrollToSection(item.id);
-                  setIsOpen(false);
-                }}
+                href={pathForSection(item.id, currentPersona)}
+                onClick={(event) => navigate(event, item.id)}
                 className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-[#1D1E4C] rounded-lg hover:bg-slate-50 transition-all duration-200"
               >
                 {item.label}
-              </button>
+              </a>
             ))}
-            {currentPersona === 'candidate' && (
-              <button
-                type="button"
-                onClick={() => {
-                  scrollToSection('resume-page');
-                  setIsOpen(false);
-                }}
-                className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-[#1D1E4C] rounded-lg hover:bg-slate-50 transition-all duration-200"
-              >
-                Currículo
-              </button>
-            )}
           </nav>
 
           {/* Action Area & Persona Toggle (Desktop) */}
@@ -201,7 +197,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPersona, setPersona, scro
             <button
               onClick={toggleMenu}
               className="p-2.5 rounded-xl hover:bg-slate-50 text-slate-600 focus:outline-none min-w-[44px] min-h-[44px] flex items-center justify-center border border-slate-100"
-              aria-label="Toggle Menu"
+              aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={isOpen}
             >
               {isOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -217,29 +214,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPersona, setPersona, scro
               Navegação
             </div>
             {navItems.map((item) => (
-              <button
+              <a
                 key={item.id}
-                onClick={() => {
-                  scrollToSection(item.id);
-                  setIsOpen(false);
-                }}
+                href={pathForSection(item.id, currentPersona)}
+                onClick={(event) => navigate(event, item.id)}
                 className="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D1E4C] transition-colors"
               >
                 {item.label}
-              </button>
+              </a>
             ))}
-            {currentPersona === 'candidate' && (
-              <button
-                type="button"
-                onClick={() => {
-                  scrollToSection('resume-page');
-                  setIsOpen(false);
-                }}
-                className="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D1E4C] transition-colors"
-              >
-                Currículo
-              </button>
-            )}
 
             <div className="border-t border-slate-100 pt-4">
               <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 pb-2">

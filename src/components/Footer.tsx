@@ -2,6 +2,7 @@ import React from 'react';
 import { Instagram, Facebook, Linkedin, Phone, MessageSquare, Shield, HelpCircle, ArrowUp } from 'lucide-react';
 // @ts-ignore
 import logoBranco from '../assets/images/logo-white.webp';
+import { pathForSection } from '../lib/routes';
 
 interface FooterProps {
   scrollToSection: (id: string) => void;
@@ -9,6 +10,19 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ scrollToSection, currentPersona }) => {
+  const persona = currentPersona ?? 'candidate';
+  const go = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    scrollToSection(id);
+  };
+  const links = [
+    { id: 'hero', label: 'Página Inicial' },
+    { id: 'about-section', label: 'Sobre Nós & Propósito' },
+    { id: 'jobs-page', label: 'Vagas de Estágio' },
+    ...(persona === 'candidate' ? [{ id: 'resume-page', label: 'Gerador de Currículo' }] : []),
+    ...(persona === 'company' ? [{ id: 'simulator-section', label: 'Simular Economia (B2B)' }] : []),
+  ];
   return (
     <footer className="bg-[#1D1E4C] text-slate-300 border-t border-slate-800 pt-5 pb-4 px-4 sm:px-6 lg:px-8 text-left relative z-10">
       
@@ -17,7 +31,7 @@ export const Footer: React.FC<FooterProps> = ({ scrollToSection, currentPersona 
           
           {/* Column 1: Brand & Socials */}
           <div className="lg:col-span-4 flex flex-col space-y-2">
-            <div className="flex items-center cursor-pointer group" onClick={() => scrollToSection('hero')}>
+            <a href={pathForSection('hero', persona)} onClick={(event) => go(event, 'hero')} className="flex items-center cursor-pointer group" aria-label="DNA Work - página inicial">
               <img 
                 src={logoBranco} 
                 alt="DNA Work" 
@@ -28,7 +42,7 @@ export const Footer: React.FC<FooterProps> = ({ scrollToSection, currentPersona 
                 className="h-9 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 referrerPolicy="no-referrer"
               />
-            </div>
+            </a>
 
             {/* Social Icons */}
             <div className="flex items-center gap-2.5 pt-1">
@@ -68,32 +82,27 @@ export const Footer: React.FC<FooterProps> = ({ scrollToSection, currentPersona 
               Navegação
             </h3>
             <div className="flex flex-col space-y-1 text-xs font-semibold">
-              <button 
-                onClick={() => scrollToSection('hero')} 
-                className="hover:text-[#FF7A08] text-slate-300 transition-colors text-left py-1 min-h-6"
-              >
-                Página Inicial / THEO IA
-              </button>
-              <button 
-                onClick={() => scrollToSection('about-section')} 
-                className="hover:text-[#FF7A08] text-slate-300 transition-colors text-left py-1 min-h-6"
-              >
-                Sobre Nós & Propósito
-              </button>
-              <button 
-                onClick={() => scrollToSection('jobs-page')} 
-                className="hover:text-[#FF7A08] text-slate-300 transition-colors text-left py-1 min-h-6"
-              >
-                Vagas
-              </button>
-              {currentPersona === 'company' && (
-                <button 
-                  onClick={() => scrollToSection('simulator-section')} 
+              {links.map((link) => (
+                <a
+                  key={link.id}
+                  href={pathForSection(link.id, persona)}
+                  onClick={(event) => go(event, link.id)}
                   className="hover:text-[#FF7A08] text-slate-300 transition-colors text-left py-1 min-h-6"
                 >
-                  Simular Economia (B2B)
-                </button>
-              )}
+                  {link.label}
+                </a>
+              ))}
+              <a
+                href={persona === 'company' ? '/' : '/empresas'}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                  event.preventDefault();
+                  scrollToSection(persona === 'company' ? 'hero-candidate' : 'hero-company');
+                }}
+                className="hover:text-[#FF7A08] text-slate-300 transition-colors text-left py-1 min-h-6"
+              >
+                {persona === 'company' ? 'Para Candidatos' : 'Para Empresas'}
+              </a>
             </div>
           </div>
 

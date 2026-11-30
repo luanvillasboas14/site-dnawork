@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://dnawork.ai/sitemap.xml

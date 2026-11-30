@@ -67,9 +67,9 @@ export function ResumeIntro({ onBackToHome }: { onBackToHome?: () => void }) { r
       </div>
 
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <h2 className="text-3xl sm:text-4xl font-black text-[#1D1E4C] mt-3 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-black text-[#1D1E4C] mt-3 tracking-tight">
           Gerador de <span className="text-[#FF7A08]">Currículo</span>
-        </h2>
+        </h1>
         <p className="text-sm md:text-base text-slate-500 mt-3">
           Currículo é o documento que apresenta você para uma empresa: quem você é, o que estudou, o que já fez e o que sabe fazer. Ele não substitui a entrevista. Ele consegue a entrevista.
         </p>

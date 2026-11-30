@@ -1,6 +1,18 @@
 # DNA Work
 
-DNA Work conecta jovens de 16 a 25 anos a vagas de estágio e ajuda empresas a triar candidatos com a inteligência artificial THEO.
+> A DNA Work conecta jovens de 16 a 25 anos a vagas de estágio, jovem aprendiz e primeiro emprego, com entrevistas feitas em minutos pelo WhatsApp. Para empresas, a inteligência artificial THEO entrevista e tria candidatos, reduzindo o tempo e o custo do recrutamento de estagiários.
 
-- [Site](https://dnawork.ai/): entrevistas pelo WhatsApp e vagas abertas
-- [Gerador de currículo](https://curriculo.dnawork.ai/): currículo gratuito para candidatos
+## Páginas principais
+
+- [Início (candidatos)](https://dnawork.ai/): entrevistas pelo WhatsApp e vagas em destaque
+- [Vagas](https://dnawork.ai/vagas): portal com as vagas de estágio abertas, com filtros por área, modalidade e tipo de contrato
+- [Para empresas](https://dnawork.ai/empresas): recrutamento de estagiários com inteligência artificial e simulador de economia
+- [Currículo](https://dnawork.ai/curriculo): como funciona o gerador de currículo gratuito
+- [Gerador de currículo](https://curriculo.dnawork.ai/): crie e baixe seu currículo em PDF de graça
+
+## Contato
+
+- WhatsApp candidatos: +55 11 94763-7367
+- WhatsApp empresas: +55 11 93213-1004
+- Instagram: https://www.instagram.com/dnawork.brasil/
+- LinkedIn: https://www.linkedin.com/company/dna-work/
