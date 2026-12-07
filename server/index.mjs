@@ -94,6 +94,7 @@ const ROUTE_FILES = new Map([
   ['/vagas', 'vagas.html'],
   ['/curriculo', 'curriculo.html'],
   ['/sobre-nos', 'sobre-nos.html'],
+  ['/politica-de-privacidade', 'politica-de-privacidade.html'],
 ]);
 const JOB_ROUTES = new Set(['/', '/vagas', '/sobre-nos']);
 

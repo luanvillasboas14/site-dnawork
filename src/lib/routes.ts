@@ -7,7 +7,7 @@ export const SITE_NAME = 'DNA Work';
 export const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export type Persona = 'candidate' | 'company';
-export type View = 'landing' | 'vagas' | 'curriculo' | 'vaga';
+export type View = 'landing' | 'vagas' | 'curriculo' | 'vaga' | 'privacidade';
 
 export interface RouteDef {
   path: string;
@@ -71,6 +71,16 @@ export const ROUTES: RouteDef[] = [
     breadcrumb: 'Currículo',
     changefreq: 'monthly',
     priority: 0.8,
+  },
+  {
+    path: '/politica-de-privacidade',
+    view: 'privacidade',
+    title: 'Política de Privacidade | DNA Work',
+    description:
+      'Saiba como a DNA Work trata os dados pessoais de candidatos, estudantes, empresas e visitantes, e como exercer seus direitos pela LGPD.',
+    breadcrumb: 'Política de Privacidade',
+    changefreq: 'monthly',
+    priority: 0.3,
   },
   {
     path: '/sobre-nos',

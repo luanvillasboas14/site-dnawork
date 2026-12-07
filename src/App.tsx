@@ -12,6 +12,7 @@ import { isResumeGeneratorLocation } from './lib/resumeSite';
 import { applyHead, findRoute, normalizePath, pathForSection, Persona, ROUTES, View } from './lib/routes';
 import { isJobPath } from './lib/jobsData';
 import { JobDetail } from './components/JobDetail';
+import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { Job } from './types';
 // @ts-ignore
 import lacosBg from './assets/images/lcp-lacos.webp';
@@ -232,6 +233,11 @@ export default function App({ initialPath }: AppProps) {
             setView('landing', persona === 'company' ? '/empresas' : '/');
           }}
         />
+      ) : currentView === 'privacidade' ? (
+        <PrivacyPolicy onBackToHome={() => {
+          pendingScroll.current = 'top';
+          setView('landing', '/');
+        }} />
       ) : currentView === 'curriculo' ? (
         <Suspense fallback={<section className="min-h-screen bg-slate-50" />}>
           <ResumeIntro onBackToHome={() => {

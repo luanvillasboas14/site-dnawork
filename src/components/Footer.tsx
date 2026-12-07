@@ -159,10 +159,9 @@ export const Footer: React.FC<FooterProps> = ({ scrollToSection, currentPersona 
         <div className="flex flex-col sm:flex-row items-center justify-between pt-3 text-xs text-slate-300 font-semibold">
           <p>© 2026 DNA Work. Todos os direitos reservados.</p>
           <div className="flex items-center gap-6 mt-1.5 sm:mt-0">
-            <a href="#politica" className="hover:text-white transition-colors flex items-center gap-1 py-1">
+            <a href="/politica-de-privacidade" className="hover:text-white transition-colors flex items-center gap-1 py-1">
               <Shield size={12} /> Política de Privacidade
             </a>
-            <a href="#termos" className="hover:text-white transition-colors py-1">Termos de Uso</a>
           </div>
         </div>
 
